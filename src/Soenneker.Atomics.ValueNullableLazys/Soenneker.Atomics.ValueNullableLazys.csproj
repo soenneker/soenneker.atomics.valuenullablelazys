@@ -45,6 +45,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Atomics.ValueLocks" Version="11.0.28" />
+        <PackageReference Include="Soenneker.Atomics.ValueLocks" Version="11.0.29" />
     </ItemGroup>
 </Project>
