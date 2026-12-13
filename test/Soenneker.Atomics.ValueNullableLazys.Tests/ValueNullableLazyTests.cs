@@ -12,6 +12,22 @@ namespace Soenneker.Atomics.ValueNullableLazys.Tests;
 public sealed class ValueNullableLazyTests : UnitTest
 {
     [Test]
+    public void Stack_state_is_used_only_during_initialization()
+    {
+        ReadOnlySpan<char> input = stackalloc char[] { 'a', 'b' };
+        ValueAtomicLock sync = default;
+        ValueNullableLazy<string> lazy = default;
+        string? first = lazy.GetOrCreate(ref sync, input, static text => text.ToString());
+        first.Should().Be("ab");
+        lazy.GetOrCreate(ref sync, input, static _ => throw new InvalidOperationException()).Should().BeSameAs(first);
+
+        ValueNullableLazy<string> publication = default;
+        publication.GetOrCreatePublicationOnly(input, static text => text.ToString()).Should().Be("ab");
+        ValueNullableLazy<string> local = default;
+        local.GetOrCreateUnsafe(input, static text => text.ToString()).Should().Be("ab");
+    }
+
+    [Test]
     public void Default_should_be_uninitialized_and_reference_sized()
     {
         var value = new ValueNullableLazy<object>();

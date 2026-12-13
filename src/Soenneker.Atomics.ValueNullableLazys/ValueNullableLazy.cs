@@ -76,13 +76,14 @@ public struct ValueNullableLazy<T> where T : class
     /// Gets the initialized value or invokes <paramref name="factory"/> exactly once using execution-and-publication semantics.
     /// Supplying state allows callers to use a static factory and avoid a closure allocation.
     /// </summary>
-    /// <typeparam name="TState">Type of state passed to the callback.</typeparam>
+    /// <typeparam name="TState">Factory state, which can be a stack-only type such as a span.</typeparam>
     /// <param name="sync">Synchronization object guarding one-time initialization.</param>
     /// <param name="state">State value used by the variant.</param>
     /// <param name="factory">Factory used to create a value when one is needed.</param>
     /// <returns>The requested value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T? GetOrCreate<TState>(ref ValueAtomicLock sync, TState state, Func<TState, T?> factory)
+        where TState : allows ref struct
     {
         object? stored = Volatile.Read(ref _value);
 
@@ -114,12 +115,13 @@ public struct ValueNullableLazy<T> where T : class
     /// <summary>
     /// Gets or creates the value without locking. Supplying state allows callers to use a static factory and avoid a closure allocation.
     /// </summary>
-    /// <typeparam name="TState">Type of state passed to the callback.</typeparam>
+    /// <typeparam name="TState">Factory state, which can be a stack-only type such as a span.</typeparam>
     /// <param name="state">State value used by the variant.</param>
     /// <param name="factory">Factory used to create a value when one is needed.</param>
     /// <returns>The requested value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T? GetOrCreateUnsafe<TState>(TState state, Func<TState, T?> factory)
+        where TState : allows ref struct
     {
         object? stored = _value;
         if (stored is null)
@@ -154,12 +156,13 @@ public struct ValueNullableLazy<T> where T : class
     /// Gets the initialized value or atomically publishes one factory result. Supplying state allows callers to use a static
     /// factory and avoid a closure allocation.
     /// </summary>
-    /// <typeparam name="TState">Type of state passed to the callback.</typeparam>
+    /// <typeparam name="TState">Factory state, which can be a stack-only type such as a span.</typeparam>
     /// <param name="state">State value used by the variant.</param>
     /// <param name="factory">Factory used to create a value when one is needed.</param>
     /// <returns>The requested value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T? GetOrCreatePublicationOnly<TState>(TState state, Func<TState, T?> factory)
+        where TState : allows ref struct
     {
         object? stored = Volatile.Read(ref _value);
         if (stored is not null)
@@ -187,6 +190,7 @@ public struct ValueNullableLazy<T> where T : class
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private object Initialize<TState>(ref ValueAtomicLock sync, TState state, Func<TState, T?> factory)
+        where TState : allows ref struct
     {
         lock (sync.Get())
         {
@@ -202,6 +206,7 @@ public struct ValueNullableLazy<T> where T : class
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static T? Create<TState>(TState state, Func<TState, T?> factory)
+        where TState : allows ref struct
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory(state);
