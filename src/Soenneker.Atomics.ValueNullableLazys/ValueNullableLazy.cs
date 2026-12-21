@@ -42,9 +42,9 @@ public struct ValueNullableLazy<T> where T : class
     /// <param name="value">Replacement value to store atomically.</param>
     /// <returns>true if the requested update was applied; otherwise, false.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool TryGetValue(out T? value)
+    public readonly bool TryGetValue(out T? value)
     {
-        object? stored = Volatile.Read(ref _value);
+        object? stored = Volatile.Read(in _value);
         if (stored is null)
         {
             value = null;
